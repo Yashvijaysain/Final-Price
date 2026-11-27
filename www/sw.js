@@ -1,4 +1,4 @@
-const CACHE_NAME = 'final-price-v11';
+const CACHE_NAME = 'final-price-v13';
 const ASSETS = [
   './',
   './index.html',

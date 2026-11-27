@@ -137,13 +137,22 @@
             <div class="logo-upload full">
               <div class="logo-upload-copy">
                 <strong>Project logo</strong>
-                <small>Shown at the top-left of the PDF · maximum 2 MB</small>
+                <small>Shown at the top-left of the PDF</small>
               </div>
+              <label class="field project-logo-choice"><span>Select project</span>
+                <select id="projectLogoPreset">
+                  <option value="">No preset logo</option>
+                  <option value="cleo">Cleo County</option>
+                  <option value="ivory">Ivory County</option>
+                  <option value="county107">County 107</option>
+                  <option value="jade">Jade County</option>
+                </select>
+              </label>
               <label class="button ghost upload-button" for="projectLogoUpload">Choose logo</label>
               <input id="projectLogoUpload" type="file" accept="image/png,image/jpeg,image/webp" hidden>
               <button class="button ghost" id="removeProjectLogoButton" type="button" hidden>Remove</button>
               <div class="logo-preview" id="projectLogoPreview" hidden>
-                <img id="projectLogoPreviewImage" alt="Uploaded project logo preview">
+                <img id="projectLogoPreviewImage" alt="Selected project logo preview">
               </div>
               <p class="upload-message" id="projectLogoUploadMessage" aria-live="polite"></p>
             </div>

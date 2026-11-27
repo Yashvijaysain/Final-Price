@@ -111,6 +111,9 @@ h1 em { color: var(--forest-2); font-style: normal; }
 .logo-upload-copy { display: grid; gap: 3px; margin-right: auto; }
 .logo-upload-copy strong { font-size: 12px; }
 .logo-upload-copy small { color: var(--muted); font-size: 10px; }
+.project-logo-choice { flex: 1 1 180px; }
+.project-logo-choice > span { font-size: 9px; }
+.project-logo-choice select { height: 36px; font-size: 11px; }
 .upload-button { display: inline-flex; align-items: center; justify-content: center; }
 .logo-preview { flex-basis: 100%; padding-top: 11px; border-top: 1px solid var(--soft); }
 .logo-preview img { display: block; max-width: 150px; max-height: 70px; object-fit: contain; object-position: left center; }
@@ -226,9 +229,11 @@ h1 em { color: var(--forest-2); font-style: normal; }
 }
 
 @media (max-width: 700px) {
-  .topbar { min-height: 66px; padding: 10px 15px; }
+  .topbar { min-height: 66px; padding: 10px 15px; flex-wrap: wrap; }
   .brand img { width: 38px; height: 38px; }
-  .brand small, .button.ghost { display: none; }
+  .brand small { display: none; }
+  .top-actions { flex: 1 1 100%; justify-content: flex-end; }
+  .top-actions #resetButton { display: none; }
   .button { padding: 9px 13px; }
   .page { padding: 31px 13px 110px; }
   .intro { display: grid; gap: 24px; margin-bottom: 26px; }
@@ -244,6 +249,17 @@ h1 em { color: var(--forest-2); font-style: normal; }
   .mobile-total { position: fixed; z-index: 25; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; padding: 13px 18px calc(13px + env(safe-area-inset-bottom)); background: var(--lime); color: var(--forest); box-shadow: 0 -8px 30px rgba(18,55,42,.16); }
   .mobile-total span { font-size: 10px; text-transform: uppercase; letter-spacing: .12em; font-weight: 800; }
   .mobile-total strong { font: 700 18px Manrope, sans-serif; }
+}
+
+@media (max-width: 360px) {
+  .topbar { padding-right: 10px; padding-left: 10px; }
+  .top-actions { gap: 6px; }
+  .top-actions .button { padding: 8px 10px; font-size: 11px; }
+  .page { padding-right: 10px; padding-left: 10px; }
+  .summary-head, .summary-section { padding-right: 18px; padding-left: 18px; }
+  .grand-total { font-size: 32px; }
+  .final-row { padding-right: 18px; padding-left: 18px; }
+  .final-row strong { font-size: 20px; }
 }
 
 @media print {

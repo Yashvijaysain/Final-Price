@@ -7,7 +7,15 @@
     greenBeltRate: 0, cornerRate: 0, parkPoolRate: 0,
     parkingType: 'Covered', parkingAmount: 700000, leaseRate: 80,
     clubMembership: 250000, powerKva: 5, powerRate: 25000,
-    ifmsRate: 50, gstRate: 5, projectName: '', projectAddress: '', companyName: ''
+    ifmsRate: 50, gstRate: 5, projectName: '', projectAddress: '',
+    projectLogoPreset: '', companyName: ''
+  };
+
+  const PROJECT_LOGOS = {
+    cleo: 'icons/cleo county.png',
+    ivory: 'icons/ivory.png',
+    county107: 'icons/county-107.png',
+    jade: 'icons/jade.png'
   };
 
   function numeric(value) {
@@ -67,7 +75,8 @@
     const projectAddress = $('projectAddress').value.trim();
     const companyName = $('companyName').value.trim();
     const hasLogo = /^data:image\/(png|jpeg|webp);base64,/i.test(logoDataUrl);
-    const hasProjectLogo = /^data:image\/(png|jpeg|webp);base64,/i.test(projectLogoDataUrl);
+    const projectLogoSource = projectLogoDataUrl || PROJECT_LOGOS[$('projectLogoPreset').value] || '';
+    const hasProjectLogo = Boolean(projectLogoSource);
     const header = $('printBrandHeader');
     const projectIdentity = header.querySelector('.print-project-identity');
     const companyIdentity = header.querySelector('.print-company-identity');
@@ -92,8 +101,8 @@
     $('removeLogoButton').hidden = !hasLogo;
 
     if (hasProjectLogo) {
-      printProjectLogo.src = projectLogoDataUrl;
-      projectPreviewImage.src = projectLogoDataUrl;
+      printProjectLogo.src = projectLogoSource;
+      projectPreviewImage.src = projectLogoSource;
     } else {
       printProjectLogo.removeAttribute('src');
       projectPreviewImage.removeAttribute('src');
@@ -147,6 +156,23 @@
     return `${safe(project)}${flat ? `-Flat-${safe(flat)}` : ''}-Cost-Estimate.pdf`;
   }
 
+  function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.addEventListener('load', () => {
+        const dataUrl = String(reader.result || '');
+        const separator = dataUrl.indexOf(',');
+        if (separator < 0) {
+          reject(new Error('The generated PDF could not be prepared for saving.'));
+          return;
+        }
+        resolve(dataUrl.slice(separator + 1));
+      }, { once: true });
+      reader.addEventListener('error', () => reject(new Error('The generated PDF could not be prepared for saving.')), { once: true });
+      reader.readAsDataURL(blob);
+    });
+  }
+
   async function downloadPdf() {
     if (typeof window.html2pdf !== 'function') {
       window.alert('The PDF generator is unavailable. Please refresh the app and try again.');
@@ -173,7 +199,6 @@
       await waitForImages(capture);
       await window.html2pdf().set({
         margin: 0,
-        filename: pdfFilename(),
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: {
           scale: 2,
@@ -183,10 +208,28 @@
           windowWidth: 794
         },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait', compress: true }
-      }).from(capture).save();
+      }).from(capture).outputPdf('blob').then(async (pdf) => {
+        if (!(pdf instanceof Blob) || !pdf.size) throw new Error('The PDF generator returned an empty file.');
+
+        if (window.FinalPricePdf && typeof window.FinalPricePdf.savePdf === 'function') {
+          const result = window.FinalPricePdf.savePdf(await blobToBase64(pdf), pdfFilename());
+          if (result !== 'OK') throw new Error(result || 'Android could not save the PDF.');
+          return;
+        }
+
+        const url = URL.createObjectURL(pdf);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = pdfFilename();
+        link.hidden = true;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+      });
     } catch (error) {
       console.error('PDF generation failed', error);
-      window.alert('The PDF could not be generated. Please try again.');
+      window.alert(`The PDF could not be generated or saved. ${error.message || 'Please try again.'}`);
     } finally {
       capture.remove();
       button.disabled = false;
@@ -345,13 +388,14 @@
     const reader = new FileReader();
     reader.addEventListener('load', () => {
       projectLogoDataUrl = String(reader.result || '');
+      $('projectLogoPreset').value = '';
       try {
         localStorage.setItem('finalPriceProjectLogo', projectLogoDataUrl);
         setText('projectLogoUploadMessage', `${file.name} will appear at the top-left of the PDF.`);
       } catch (_) {
         setText('projectLogoUploadMessage', 'Logo added for this session. Browser storage is unavailable.');
       }
-      updateBranding();
+      render();
     });
     reader.addEventListener('error', () => setText('projectLogoUploadMessage', 'The logo could not be read. Please try another image.'));
     reader.readAsDataURL(file);
@@ -360,9 +404,18 @@
   $('removeProjectLogoButton').addEventListener('click', () => {
     projectLogoDataUrl = '';
     $('projectLogoUpload').value = '';
+    $('projectLogoPreset').value = '';
     try { localStorage.removeItem('finalPriceProjectLogo'); } catch (_) { /* Storage is optional. */ }
     setText('projectLogoUploadMessage', 'Project logo removed.');
-    updateBranding();
+    render();
+  });
+
+  $('projectLogoPreset').addEventListener('change', () => {
+    projectLogoDataUrl = '';
+    $('projectLogoUpload').value = '';
+    try { localStorage.removeItem('finalPriceProjectLogo'); } catch (_) { /* Storage is optional. */ }
+    setText('projectLogoUploadMessage', $('projectLogoPreset').value ? 'Selected project logo will appear at the top-left of the PDF.' : '');
+    render();
   });
 
   try {
